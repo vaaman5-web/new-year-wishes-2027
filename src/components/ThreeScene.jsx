@@ -43,44 +43,44 @@ function buildLanternMesh(colorHex, glowHex, glowTex, isHero = false) {
   const group = new THREE.Group();
 
   // Outer paper body (tapered octagonal cylinder)
-  const bodyGeom = new THREE.CylinderGeometry(0.56, 0.34, 1.18, 8, 1, true);
+  const bodyGeom = new THREE.CylinderGeometry(0.68, 0.42, 1.45, 8, 1, true);
   const bodyMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(colorHex),
     emissive: new THREE.Color(glowHex),
-    emissiveIntensity: isHero ? 1.45 : 1.05,
-    roughness: 0.55,
+    emissiveIntensity: isHero ? 2.1 : 1.6,
+    roughness: 0.45,
     metalness: 0.05,
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.96,
   });
   const body = new THREE.Mesh(bodyGeom, bodyMat);
   group.add(body);
 
   // Top cap
-  const capGeom = new THREE.CircleGeometry(0.56, 8);
+  const capGeom = new THREE.CircleGeometry(0.68, 8);
   const capMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(colorHex),
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
   });
   const cap = new THREE.Mesh(capGeom, capMat);
   cap.rotation.x = Math.PI / 2;
-  cap.position.y = 0.59;
+  cap.position.y = 0.72;
   group.add(cap);
 
   // Bottom rim
-  const rimGeom = new THREE.TorusGeometry(0.34, 0.025, 6, 8);
+  const rimGeom = new THREE.TorusGeometry(0.42, 0.03, 6, 8);
   const rimMat = new THREE.MeshBasicMaterial({ color: 0x3b2614 });
   const rim = new THREE.Mesh(rimGeom, rimMat);
   rim.rotation.x = Math.PI / 2;
-  rim.position.y = -0.59;
+  rim.position.y = -0.72;
   group.add(rim);
 
   // Inner candle flame core
-  const flameGeom = new THREE.SphereGeometry(0.14, 10, 10);
-  const flameMat = new THREE.MeshBasicMaterial({ color: 0xfff7d6 });
+  const flameGeom = new THREE.SphereGeometry(0.2, 10, 10);
+  const flameMat = new THREE.MeshBasicMaterial({ color: 0xfff9e2 });
   const flame = new THREE.Mesh(flameGeom, flameMat);
   flame.position.y = -0.25;
   group.add(flame);
@@ -90,12 +90,12 @@ function buildLanternMesh(colorHex, glowHex, glowTex, isHero = false) {
     map: glowTex,
     color: new THREE.Color(colorHex),
     transparent: true,
-    opacity: isHero ? 0.95 : 0.72,
+    opacity: isHero ? 1.0 : 0.88,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   const halo = new THREE.Sprite(spriteMat);
-  halo.scale.set(isHero ? 4.4 : 3.2, isHero ? 4.4 : 3.2, 1);
+  halo.scale.set(isHero ? 6.2 : 4.8, isHero ? 6.2 : 4.8, 1);
   group.add(halo);
 
   return { group, bodyMat, flame, halo };
@@ -397,18 +397,18 @@ export default function ThreeScene({
       return item;
     };
 
-    // Spawn 28 ambient background lanterns
-    for (let i = 0; i < 28; i++) {
+    // Spawn 36 ambient background lanterns across the lake & sky
+    for (let i = 0; i < 36; i++) {
       const palette = LANTERN_COLORS[i % LANTERN_COLORS.length];
       createLanternInstance({
         wish: null,
         colorHex: palette.hex,
         glowHex: palette.glow,
-        x: (Math.random() - 0.5) * 65,
-        y: -1 + Math.random() * 28,
-        z: -12 - Math.random() * 48,
+        x: (Math.random() - 0.5) * 48,
+        y: -1.5 + Math.random() * 19,
+        z: -4 - Math.random() * 34,
         speed: 0.45 + Math.random() * 0.55,
-        scale: 0.45 + Math.random() * 0.55,
+        scale: 0.65 + Math.random() * 0.6,
       });
     }
 
@@ -426,9 +426,9 @@ export default function ThreeScene({
       wishList.forEach((w, idx) => {
         const palette =
           LANTERN_COLORS.find((c) => c.id === w.lanternColor) || LANTERN_COLORS[0];
-        const spreadX = ((idx % 5) - 2) * 5.2 + (Math.random() - 0.5) * 2.2;
-        const yPos = 1.5 + (idx % 4) * 3.2;
-        const zPos = -6 - (idx % 3) * 6;
+        const spreadX = ((idx % 5) - 2) * 4.4 + (Math.random() - 0.5) * 1.8;
+        const yPos = 0.5 + (idx % 4) * 2.5;
+        const zPos = -3 - (idx % 3) * 5;
         createLanternInstance({
           wish: w,
           colorHex: palette.hex,
@@ -437,7 +437,7 @@ export default function ThreeScene({
           y: yPos,
           z: zPos,
           speed: 0.38 + (idx % 3) * 0.12,
-          scale: 0.95,
+          scale: 1.15,
         });
       });
     };
@@ -540,8 +540,8 @@ export default function ThreeScene({
         targetCamPos.set(smoothPointer.x * 1.8, 7 + smoothPointer.y * 1.0, 26);
         targetLookAt.set(smoothPointer.x * 0.8, 17 + smoothPointer.y * 0.6, -24);
       } else {
-        targetCamPos.set(smoothPointer.x * 2.2, 2.2 + smoothPointer.y * 0.8, 18);
-        targetLookAt.set(smoothPointer.x * 1.1, 4.8 + smoothPointer.y * 0.5, -24);
+        targetCamPos.set(smoothPointer.x * 2.0, 3.4 + smoothPointer.y * 0.7, 22);
+        targetLookAt.set(smoothPointer.x * 0.9, 1.4 + smoothPointer.y * 0.4, -24);
       }
 
       camera.position.lerp(targetCamPos, 0.045);
