@@ -1,208 +1,273 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import katex from 'katex';
 import confetti from 'canvas-confetti';
-import { Lock, Sparkles, Star, Heart, CheckCircle2 } from 'lucide-react';
+import { Lock, CheckCircle2, ArrowRight, HelpCircle } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
 
-const FLOATING_STARS = [
-  { id: 1, x: '22%', y: '34%', label: 'Drawings ✨' },
-  { id: 2, x: '74%', y: '28%', label: 'Joy 💛' },
-  { id: 3, x: '48%', y: '68%', label: '2027 ⭐' },
+const QUIZ_STEPS = [
+  {
+    id: 'color',
+    category: 'Question 1 of 4',
+    question: 'His favorite color?',
+    options: ['Magenta', 'Rose Blush', 'Fuchsia', 'Pink'],
+    correct: 'Pink',
+    wrongHint: 'Not quite — look closely at the options.',
+  },
+  {
+    id: 'food',
+    category: 'Question 2 of 4',
+    question: 'Her favorite food?',
+    options: ['Pizza', 'Sitaphal', 'Ice cream', 'Pasta'],
+    correct: 'Ice cream',
+    wrongHint: 'Close, try another craving!',
+  },
+  {
+    id: 'bts',
+    category: 'Question 3 of 4',
+    question: 'In BTS, who is her all-time favorite member?',
+    options: ['Jungkook', 'Jimin', 'V', 'Suga'],
+    correct: 'V',
+    wrongHint: 'Think of Taehyung — try again!',
+  },
 ];
 
-export default function ChallengeGate({ onUnlocked }) {
-  const [step, setStep] = useState(1); // 1: Catch 3 stars | 2: Secret Question | 3: Charge 2027 Seal
-  const [caught, setCaught] = useState([]);
-  const [wrongMsg, setWrongMsg] = useState('');
-  const [sealTaps, setSealTaps] = useState(0);
+function isValidCrossRatio(xVal, yVal, zVal) {
+  const x = Number(xVal);
+  const y = Number(yVal);
+  const z = Number(zVal);
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return false;
+  if (x === 0 && y === 0 && z === 0) return false;
+  // Must satisfy 3x + 2y + z = 0 and 5x + 8y + 2z = 0
+  const eq1 = Math.abs(3 * x + 2 * y + z) < 1e-6;
+  const eq2 = Math.abs(5 * x + 8 * y + 2 * z) < 1e-6;
+  return eq1 && eq2;
+}
 
-  const handleCatchStar = (id) => {
-    if (caught.includes(id)) return;
-    soundEngine.playStepChime(caught.length + 2);
-    const next = [...caught, id];
-    setCaught(next);
-    if (next.length === 3) {
-      setTimeout(() => {
-        soundEngine.playRevealChord();
-        setStep(2);
-      }, 550);
+export default function ChallengeGate({ onUnlocked }) {
+  const [stepIndex, setStepIndex] = useState(0); // 0, 1, 2 = quiz; 3 = cross-multiplication math
+  const [errorMsg, setErrorMsg] = useState('');
+  const [xInput, setXInput] = useState('');
+  const [yInput, setYInput] = useState('');
+  const [zInput, setZInput] = useState('');
+  const [showMethod, setShowMethod] = useState(false);
+
+  const eq1Html = useMemo(
+    () => katex.renderToString('3x + 2y + z = 0', { throwOnError: false }),
+    []
+  );
+  const eq2Html = useMemo(
+    () => katex.renderToString('5x + 8y + 2z = 0', { throwOnError: false }),
+    []
+  );
+  const detHintHtml = useMemo(
+    () =>
+      katex.renderToString(
+        '\\frac{x}{(2)(2)-(8)(1)} = \\frac{y}{(1)(5)-(2)(3)} = \\frac{z}{(3)(8)-(5)(2)}',
+        { throwOnError: false, displayMode: true }
+      ),
+    []
+  );
+
+  const handleSelectOption = (opt) => {
+    const current = QUIZ_STEPS[stepIndex];
+    if (opt === current.correct) {
+      setErrorMsg('');
+      soundEngine.playStepChime(stepIndex + 2);
+      setStepIndex((i) => i + 1);
+    } else {
+      setErrorMsg(current.wrongHint);
     }
   };
 
-  const handleAnswer = (isCorrect, hint) => {
-    if (isCorrect) {
-      setWrongMsg('');
+  const handleMathSubmit = (e) => {
+    e.preventDefault();
+    if (isValidCrossRatio(xInput, yInput, zInput)) {
+      setErrorMsg('');
       soundEngine.playRevealChord();
       confetti({
-        particleCount: 28,
-        spread: 55,
-        origin: { y: 0.6 },
-        colors: ['#f6e27a', '#ff8da6', '#ffffff'],
-      });
-      setTimeout(() => setStep(3), 450);
-    } else {
-      setWrongMsg(hint);
-    }
-  };
-
-  const handleTapSeal = () => {
-    const next = sealTaps + 1;
-    setSealTaps(next);
-    soundEngine.playSealStamp();
-
-    if (next >= 3) {
-      confetti({
-        particleCount: 65,
-        spread: 80,
+        particleCount: 55,
+        spread: 75,
         origin: { y: 0.55 },
         colors: ['#f6e27a', '#ffaa3b', '#ff8da6', '#ffffff'],
       });
-      soundEngine.playLanternLaunch();
       setTimeout(() => {
         onUnlocked?.();
-      }, 650);
+      }, 450);
+    } else {
+      setErrorMsg(
+        'Check your cross-multiplication! Write Y → Z → X → Y coefficients and cross-multiply.'
+      );
     }
   };
 
+  const isMathStep = stepIndex === 3;
+  const currentQuiz = !isMathStep ? QUIZ_STEPS[stepIndex] : null;
+
   return (
     <div className="fixed inset-0 z-20 flex flex-col items-center justify-center px-4 pt-16 pb-8">
-      <div className="w-full max-w-lg rounded-3xl border border-amber-200/30 bg-[#070914]/88 p-6 text-center shadow-[0_0_70px_rgba(246,201,95,0.2)] backdrop-blur-md sm:p-8">
-        {/* Progress Indicator */}
-        <div className="mb-4 flex items-center justify-center gap-2">
-          {[1, 2, 3].map((n) => (
+      <div className="ios-glass smooth-enter w-full max-w-lg rounded-[28px] p-6 sm:p-8">
+        {/* Step Progress Pills */}
+        <div className="mb-5 flex items-center justify-center gap-2">
+          {[0, 1, 2, 3].map((idx) => (
             <div
-              key={n}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
-                n < step
-                  ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-300'
-                  : n === step
-                    ? 'border-amber-300 bg-amber-300/20 text-amber-200'
+              key={idx}
+              className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all duration-300 ${
+                idx < stepIndex
+                  ? 'border-emerald-300/40 bg-emerald-400/15 text-emerald-200'
+                  : idx === stepIndex
+                    ? 'border-amber-200/50 bg-amber-300/15 text-amber-100'
                     : 'border-white/10 bg-white/5 text-white/40'
               }`}
             >
-              {n < step ? <CheckCircle2 className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-              <span>Challenge {n}</span>
+              {idx < stepIndex ? (
+                <CheckCircle2 className="h-3 w-3" />
+              ) : (
+                <Lock className="h-3 w-3" />
+              )}
+              <span>{idx + 1}</span>
             </div>
           ))}
         </div>
 
-        <p className="text-[11px] tracking-[0.24em] text-amber-300/75 uppercase">
-          Unlock Nikhila&apos;s 2027 Letter
-        </p>
-
-        {/* CHALLENGE 1: Catch 3 Golden Stars */}
-        {step === 1 && (
-          <div className="eq-step-enter mt-2">
-            <h2 className="font-serif-display gold-text text-2xl font-medium sm:text-3xl">
-              Catch the 3 Wishing Stars
-            </h2>
-            <p className="mt-1.5 text-xs text-white/65">
-              Tap all 3 glowing stars below to light up your New Year envelope ({caught.length}/3)
+        {/* Questions 1 - 3 */}
+        {!isMathStep && currentQuiz && (
+          <div key={currentQuiz.id} className="smooth-enter text-center">
+            <p className="text-[11px] font-medium tracking-[0.22em] text-amber-200/70 uppercase">
+              {currentQuiz.category}
             </p>
+            <h2 className="font-serif-display gold-text mt-1.5 text-2xl font-medium sm:text-3xl">
+              {currentQuiz.question}
+            </h2>
 
-            <div className="relative mt-5 h-52 w-full overflow-hidden rounded-2xl border border-amber-200/20 bg-[#050711]/85">
-              {FLOATING_STARS.map((st) => {
-                const isCaught = caught.includes(st.id);
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => handleCatchStar(st.id)}
-                    style={{ left: st.x, top: st.y, transform: 'translate(-50%, -50%)' }}
-                    className={`absolute flex flex-col items-center gap-1 transition-all duration-500 ${
-                      isCaught
-                        ? 'scale-125 opacity-25'
-                        : 'animate-bounce cursor-pointer hover:scale-110'
-                    }`}
-                  >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-amber-200/60 bg-amber-300/20 shadow-[0_0_25px_rgba(251,191,36,0.6)]">
-                      <Star className="h-6 w-6 fill-amber-300 text-amber-200" />
-                    </div>
-                    <span className="text-[10px] font-medium text-amber-200/85">
-                      {st.label}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="mt-6 grid gap-2.5">
+              {currentQuiz.options.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => handleSelectOption(opt)}
+                  className="ios-glass-option flex w-full items-center justify-between rounded-2xl px-5 py-3.5 text-left text-sm font-medium text-white/90"
+                >
+                  <span>{opt}</span>
+                  <ArrowRight className="h-4 w-4 text-white/40" />
+                </button>
+              ))}
             </div>
           </div>
         )}
 
-        {/* CHALLENGE 2: Secret Title Question */}
-        {step === 2 && (
-          <div className="eq-step-enter mt-2">
-            <h2 className="font-serif-display gold-text text-2xl font-medium sm:text-3xl">
-              One Quick Question...
-            </h2>
-            <p className="mt-2 text-sm text-amber-50/85">
-              Who is this special 2027 letter written for?
+        {/* Question 4: Y-Z-X-Y Cross-Multiplication Math Challenge */}
+        {isMathStep && (
+          <form onSubmit={handleMathSubmit} className="smooth-enter text-center">
+            <p className="text-[11px] font-medium tracking-[0.22em] text-amber-200/70 uppercase">
+              Final Challenge · 4 of 4
             </p>
-
-            <div className="mt-5 grid gap-2.5">
-              <button
-                type="button"
-                onClick={() =>
-                  handleAnswer(false, 'Close! Hint: Think about the cutest title 😉')
-                }
-                className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white/80 transition hover:border-amber-200/40 hover:bg-white/10"
-              >
-                Just a random stranger passing by
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleAnswer(true)}
-                className="flex items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-300/15 px-4 py-3 text-sm font-semibold text-amber-100 shadow-[0_0_20px_rgba(251,191,36,0.2)] transition hover:scale-[1.02] hover:bg-amber-300/25"
-              >
-                <Heart className="h-4 w-4 fill-rose-400 text-rose-400" />
-                Nikhila — Miss Semma Cutie Pieee ✨
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  handleAnswer(false, 'Almost! Pick the one with her special nickname ✨')
-                }
-                className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white/80 transition hover:border-amber-200/40 hover:bg-white/10"
-              >
-                Someone who forgot to draw anything
-              </button>
-            </div>
-
-            {wrongMsg && (
-              <p className="mt-3 text-xs font-medium text-rose-300">{wrongMsg}</p>
-            )}
-          </div>
-        )}
-
-        {/* CHALLENGE 3: Break the 2027 Wax Seal (3 Taps) */}
-        {step === 3 && (
-          <div className="eq-step-enter mt-2">
-            <h2 className="font-serif-display gold-text text-2xl font-medium sm:text-3xl">
-              Final Step: Break the 2027 Seal
+            <h2 className="font-serif-display gold-text mt-1 text-2xl font-medium sm:text-3xl">
+              Solve for x, y, z
             </h2>
             <p className="mt-1.5 text-xs text-white/65">
-              Tap the glowing wax seal 3 times to unlock and open your letter ({sealTaps}/3)
+              Use the <span className="text-amber-200">Y → Z → X → Y</span> cross-multiplication method to find the ratio values.
             </p>
 
-            <div className="mt-6 flex flex-col items-center">
+            {/* Equations Box */}
+            <div className="katex-challenge mt-4 space-y-1.5 rounded-2xl border border-white/12 bg-black/25 px-4 py-3.5">
+              <div dangerouslySetInnerHTML={{ __html: eq1Html }} />
+              <div dangerouslySetInnerHTML={{ __html: eq2Html }} />
+            </div>
+
+            {/* Optional Y-Z-X-Y Determinant Guide */}
+            <div className="mt-3">
               <button
                 type="button"
-                onClick={handleTapSeal}
-                className="group relative flex h-28 w-28 cursor-pointer items-center justify-center rounded-full border-2 border-amber-200/90 bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 text-lg font-bold tracking-wider text-amber-50 shadow-[0_0_45px_rgba(251,191,36,0.75)] transition-transform active:scale-90 hover:scale-105"
+                onClick={() => setShowMethod((s) => !s)}
+                className="inline-flex items-center gap-1.5 text-xs text-amber-200/75 transition hover:text-amber-200"
               >
-                <span>2027</span>
-                <Sparkles className="absolute -top-2 -right-2 h-6 w-6 animate-pulse text-amber-200" />
+                <HelpCircle className="h-3.5 w-3.5" />
+                {showMethod ? 'Hide Y · Z · X · Y Guide' : 'Show Y · Z · X · Y Guide'}
               </button>
 
-              {/* Progress bar */}
-              <div className="mt-5 h-2 w-56 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-300 to-rose-400 transition-all duration-300"
-                  style={{ width: `${Math.min((sealTaps / 3) * 100, 100)}%` }}
+              {showMethod && (
+                <div className="smooth-enter mt-2.5 rounded-2xl border border-white/10 bg-black/30 p-3 text-xs text-white/80">
+                  <div className="mx-auto grid max-w-[220px] grid-cols-4 gap-1 font-mono text-[11px]">
+                    <span className="text-amber-300">y</span>
+                    <span className="text-amber-300">z</span>
+                    <span className="text-amber-300">x</span>
+                    <span className="text-amber-300">y</span>
+                    <span>2</span>
+                    <span>1</span>
+                    <span>3</span>
+                    <span>2</span>
+                    <span>8</span>
+                    <span>2</span>
+                    <span>5</span>
+                    <span>8</span>
+                  </div>
+                  <div
+                    className="katex-challenge mt-2 overflow-x-auto text-[11px]"
+                    dangerouslySetInnerHTML={{ __html: detHintHtml }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* x, y, z Inputs */}
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
+              <label className="block text-left">
+                <span className="mb-1 block text-center text-[11px] font-medium text-amber-200/75">
+                  x
+                </span>
+                <input
+                  type="number"
+                  required
+                  value={xInput}
+                  onChange={(e) => setXInput(e.target.value)}
+                  placeholder="x"
+                  className="w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2.5 text-center text-sm font-medium text-white outline-none transition focus:border-amber-200/60 focus:bg-white/12"
                 />
-              </div>
+              </label>
+
+              <label className="block text-left">
+                <span className="mb-1 block text-center text-[11px] font-medium text-amber-200/75">
+                  y
+                </span>
+                <input
+                  type="number"
+                  required
+                  value={yInput}
+                  onChange={(e) => setYInput(e.target.value)}
+                  placeholder="y"
+                  className="w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2.5 text-center text-sm font-medium text-white outline-none transition focus:border-amber-200/60 focus:bg-white/12"
+                />
+              </label>
+
+              <label className="block text-left">
+                <span className="mb-1 block text-center text-[11px] font-medium text-amber-200/75">
+                  z
+                </span>
+                <input
+                  type="number"
+                  required
+                  value={zInput}
+                  onChange={(e) => setZInput(e.target.value)}
+                  placeholder="z"
+                  className="w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2.5 text-center text-sm font-medium text-white outline-none transition focus:border-amber-200/60 focus:bg-white/12"
+                />
+              </label>
             </div>
-          </div>
+
+            <button
+              type="submit"
+              className="ios-glass-cta mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold"
+            >
+              <span>Unlock Letter</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+        )}
+
+        {errorMsg && (
+          <p className="mt-4 text-center text-xs font-medium text-rose-300/90">
+            {errorMsg}
+          </p>
         )}
       </div>
     </div>

@@ -90,7 +90,7 @@ export default function App() {
       {/* Top Navigation Bar */}
       <header className="pointer-events-none fixed top-0 right-0 left-0 z-20 flex items-center justify-between px-4 py-4 sm:px-8">
         <div className="pointer-events-auto flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-amber-300/30 bg-[#0b0e1c]/80 text-amber-300 backdrop-blur-md">
+          <div className="ios-glass-pill flex h-9 w-9 items-center justify-center rounded-full text-amber-300">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
@@ -108,7 +108,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPhase('intro')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/20 bg-[#0b0e1c]/75 px-3.5 py-2 text-xs font-medium text-amber-100/85 backdrop-blur-md transition hover:border-amber-200/45 hover:bg-[#131830]"
+              className="ios-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-amber-100/90"
             >
               <Calculator className="h-3.5 w-3.5 text-amber-300" />
               <span className="hidden sm:inline">Replay Equation</span>
@@ -119,7 +119,7 @@ export default function App() {
             type="button"
             onClick={toggleMute}
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0b0e1c]/75 text-white/80 backdrop-blur-md transition hover:bg-white/10"
+            className="ios-glass-pill flex h-9 w-9 items-center justify-center rounded-full text-white/85"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
@@ -174,7 +174,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPhase('letter')}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-300 via-amber-200 to-amber-300 px-6 py-3 text-sm font-bold text-[#191108] shadow-[0_0_35px_rgba(251,191,36,0.45)] transition hover:scale-[1.03]"
+              className="ios-glass-cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
             >
               <MailOpen className="h-4 w-4" />
               Read Letter Again
@@ -183,7 +183,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleMidnightRelease}
-              className="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-[#0b0e1c]/80 px-5 py-3 text-sm font-medium text-amber-100 backdrop-blur-md transition hover:border-amber-200/60 hover:bg-[#141a33]"
+              className="ios-glass-pill inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-amber-100"
             >
               <Flame className="h-4 w-4 text-amber-300" />
               Midnight Release

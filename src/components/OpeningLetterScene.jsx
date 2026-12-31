@@ -115,8 +115,8 @@ export default function OpeningLetterScene({
 
               {/* Glowing Golden Wax Seal */}
               <div
-                className={`absolute top-[46%] left-1/2 z-40 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-200/90 bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 text-xs font-bold tracking-wider text-amber-50 shadow-[0_0_30px_rgba(251,191,36,0.85)] transition-all duration-500 ${
-                  stage === 'opening' ? 'scale-150 opacity-0' : 'animate-pulse scale-100 opacity-100'
+                className={`absolute top-[46%] left-1/2 z-40 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-200/90 bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 text-xs font-bold tracking-wider text-amber-50 shadow-[0_0_28px_rgba(251,191,36,0.75)] transition-all duration-500 ${
+                  stage === 'opening' ? 'scale-125 opacity-0' : 'scale-100 opacity-100'
                 }`}
               >
                 2027
@@ -127,7 +127,7 @@ export default function OpeningLetterScene({
           <button
             type="button"
             onClick={handleOpenEnvelope}
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-[#0b0e1c]/80 px-6 py-2.5 text-xs font-semibold tracking-[0.18em] text-amber-200 uppercase backdrop-blur-md transition hover:border-amber-200/70 hover:bg-[#141933]"
+            className="ios-glass-pill mt-4 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold tracking-[0.18em] text-amber-100 uppercase"
           >
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             Tap Envelope to Read Letter
@@ -137,7 +137,7 @@ export default function OpeningLetterScene({
 
       {/* Stage 3: Opened Letter Reading View */}
       {stage === 'reading' && (
-        <div className="eq-step-enter w-full max-w-xl rounded-3xl border border-amber-200/30 bg-[#070914]/90 p-5 shadow-[0_0_80px_rgba(246,201,95,0.22)] backdrop-blur-md sm:p-8">
+        <div className="ios-glass smooth-enter w-full max-w-xl rounded-[28px] p-5 sm:p-8">
           <div className="mb-4 text-center">
             <p className="text-[10px] tracking-[0.24em] text-amber-300/75 uppercase">
               Happy = New Year 2027
@@ -226,7 +226,7 @@ export default function OpeningLetterScene({
             <button
               type="button"
               onClick={onReleaseLantern}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-6 py-3 text-xs font-bold text-[#141006] shadow-[0_0_25px_rgba(246,201,95,0.45)] transition hover:scale-[1.03]"
+              className="ios-glass-cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-bold"
             >
               <Flame className="h-4 w-4" />
               Release Lantern into 2027 Sky

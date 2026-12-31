@@ -106,14 +106,14 @@ export default function EquationWishesIntro({
         )}
       </div>
 
-      {/* 3D Tilting Equation Glass Frame (Video 1) */}
+      {/* 3D Tilting Equation Glass Frame (iOS Liquid Glass) */}
       <div
         className="w-full max-w-2xl transition-transform duration-300 ease-out"
         style={{
           transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
         }}
       >
-        <div className="relative overflow-hidden rounded-2xl border border-amber-200/25 bg-[#070913]/75 px-5 py-10 shadow-[0_0_60px_rgba(246,201,95,0.12)] backdrop-blur-md sm:px-10 sm:py-12">
+        <div className="ios-glass relative overflow-hidden rounded-[28px] px-5 py-10 sm:px-10 sm:py-12">
           {/* Subtle corner sparkles */}
           <div className="pointer-events-none absolute top-3 left-4 text-xs text-amber-300/40">✦</div>
           <div className="pointer-events-none absolute top-3 right-4 text-xs text-amber-300/40">✦</div>
@@ -195,7 +195,7 @@ export default function EquationWishesIntro({
         <button
           type="button"
           onClick={() => setPlayKey((k) => k + 1)}
-          className="inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-white/5 px-4 py-2 text-xs font-medium tracking-wider text-amber-100/80 transition hover:border-amber-200/40 hover:bg-white/10"
+          className="ios-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium tracking-wider text-amber-100/85"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Replay Equation
@@ -204,10 +204,10 @@ export default function EquationWishesIntro({
         <button
           type="button"
           onClick={onContinue}
-          className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-6 py-2.5 text-sm font-semibold text-[#141006] shadow-[0_0_30px_rgba(246,201,95,0.4)] transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(246,201,95,0.65)]"
+          className="ios-glass-cta group inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
         >
           <span>{ctaLabel}</span>
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </button>
       </div>
     </div>
