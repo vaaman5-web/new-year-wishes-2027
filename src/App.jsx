@@ -12,6 +12,7 @@ import ThreeScene from './components/ThreeScene';
 import EquationWishesIntro from './components/EquationWishesIntro';
 import ChallengeGate from './components/ChallengeGate';
 import OpeningLetterScene from './components/OpeningLetterScene';
+import BackgroundMusic from './components/BackgroundMusic';
 import { NIKHILA_LETTER } from './utils/wishCodec';
 import { soundEngine } from './utils/sound';
 
@@ -47,21 +48,29 @@ export default function App() {
   const [latestLanternTrigger, setLatestLanternTrigger] = useState(null);
   const [midnightBurstCount, setMidnightBurstCount] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [musicStarted, setMusicStarted] = useState(false);
 
   const countdownLabel = useCountdownTo2027();
+
+  // Start her song on the first tap/click anywhere on the page
+  useEffect(() => {
+    const startOnGesture = () => {
+      setMusicStarted(true);
+    };
+    window.addEventListener('pointerdown', startOnGesture, { once: true });
+    return () => window.removeEventListener('pointerdown', startOnGesture);
+  }, []);
 
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
+    setMusicStarted(true);
     soundEngine.setMuted(next);
-    if (!next) {
-      soundEngine.startAmbient();
-    }
   };
 
   const handleEnterChallenge = useCallback(() => {
+    setMusicStarted(true);
     setPhase('challenge');
-    soundEngine.startAmbient();
   }, []);
 
   const handleMidnightRelease = () => {
@@ -79,6 +88,9 @@ export default function App() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#050711] text-white">
+      {/* Background Song (YouTube IFrame API) */}
+      <BackgroundMusic started={musicStarted} muted={muted} />
+
       {/* Persistent 3D WebGL World */}
       <ThreeScene
         mode={threeMode}
