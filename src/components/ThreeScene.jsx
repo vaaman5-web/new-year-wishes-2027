@@ -483,7 +483,7 @@ export default function ThreeScene({
     syncWishes(wishesRef.current);
 
     // Mouse / Raycaster interaction
-    const pointer = new THREE.Vector2(-99, -99);
+    const pointer = new THREE.Vector2(0, 0);
     const smoothPointer = new THREE.Vector2(0, 0);
     const raycaster = new THREE.Raycaster();
     let hoveredWish = null;

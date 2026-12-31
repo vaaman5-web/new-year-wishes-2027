@@ -73,9 +73,9 @@ export const SEED_WISHES = [
     lanternColor: 'amber',
     paper: 'cream',
     stickers: [
-      { id: 'heart', x: 16, y: 78 },
-      { id: 'flower', x: 34, y: 80 },
-      { id: 'fav', x: 74, y: 82 },
+      { id: 'heart', x: 14, y: 66 },
+      { id: 'flower', x: 28, y: 68 },
+      { id: 'fav', x: 76, y: 16 },
     ],
     createdAt: '2026-12-31T23:55:00Z',
   },
