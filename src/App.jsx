@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import ThreeScene from './components/ThreeScene';
 import EquationWishesIntro from './components/EquationWishesIntro';
+import OpeningLetterScene from './components/OpeningLetterScene';
 import WishStudioModal from './components/WishStudioModal';
 import SealingAnimation from './components/SealingAnimation';
 import WishViewerModal from './components/WishViewerModal';
@@ -49,7 +50,7 @@ function useCountdownTo2027() {
 
 export default function App() {
   const [sharedWish] = useState(() => decodeWishFromUrl());
-  const [phase, setPhase] = useState('intro'); // 'intro' | 'sky'
+  const [phase, setPhase] = useState('intro'); // 'intro' | 'letter' | 'sky'
   const [wishes, setWishes] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -84,16 +85,10 @@ export default function App() {
     }
   };
 
-  const handleEnterSky = () => {
-    setPhase('sky');
+  const handleEnterLetterScene = useCallback(() => {
+    setPhase('letter');
     soundEngine.startAmbient();
-    if (sharedWish) {
-      // Automatically open the shared wish card after entering the 3D sky
-      setTimeout(() => {
-        setSelectedWish(sharedWish);
-      }, 650);
-    }
-  };
+  }, []);
 
   const handleSealWish = (newWish) => {
     setIsComposing(false);
@@ -178,7 +173,7 @@ export default function App() {
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
-          {phase === 'sky' && (
+          {phase !== 'intro' && (
             <button
               type="button"
               onClick={() => setPhase('intro')}
@@ -221,9 +216,34 @@ export default function App() {
       {/* PHASE 1: Video 1 Golden Equation Wishes Intro */}
       {phase === 'intro' && (
         <EquationWishesIntro
-          onContinue={handleEnterSky}
-          ctaLabel={sharedWish ? 'Open Your Sealed Wish' : 'Enter the Lantern Sky'}
-          subtitle={sharedWish ? `A sealed 2027 wish ${sharedWish.from ? `from ${sharedWish.from}` : 'awaits you'}` : null}
+          onContinue={handleEnterLetterScene}
+          ctaLabel="Open Your Letter"
+          subtitle={
+            sharedWish
+              ? `A sealed 2027 letter ${sharedWish.from ? `from ${sharedWish.from}` : 'awaits you'}`
+              : 'A 2027 New Year wish awaits you'
+          }
+        />
+      )}
+
+      {/* PHASE 2: Opening Letter Scene (Envelope -> Tap Seal -> Read Letter) */}
+      {phase === 'letter' && !isComposing && !sealingWish && (
+        <OpeningLetterScene
+          wish={sharedWish || wishes[0]}
+          onReleaseLantern={() => {
+            const activeWish = sharedWish || wishes[0];
+            setLatestLanternTrigger({ ...activeWish, id: `hero-${Date.now()}` });
+            soundEngine.playLanternLaunch();
+            confetti({
+              particleCount: 50,
+              spread: 70,
+              origin: { y: 0.6 },
+              colors: ['#f6e27a', '#ffaa3b', '#ff8da6', '#ffffff'],
+            });
+            setPhase('sky');
+          }}
+          onWriteReply={() => setIsComposing(true)}
+          onExploreSky={() => setPhase('sky')}
         />
       )}
 

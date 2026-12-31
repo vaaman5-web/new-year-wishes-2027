@@ -37,8 +37,9 @@ const EQUATION_STEPS = [
 
 export default function EquationWishesIntro({
   onContinue,
-  ctaLabel = 'Enter the Lantern Sky',
+  ctaLabel = 'Open Your Letter',
   subtitle = null,
+  autoAdvance = true,
 }) {
   const [step, setStep] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -55,11 +56,17 @@ export default function EquationWishesIntro({
         } else {
           soundEngine.playStepChime(i);
         }
-      }, i * 1650);
+      }, i * 1500);
       timers.push(t);
     }
+    if (autoAdvance) {
+      const doneTimer = setTimeout(() => {
+        onContinue?.();
+      }, EQUATION_STEPS.length * 1500 + 1800);
+      timers.push(doneTimer);
+    }
     return () => timers.forEach(clearTimeout);
-  }, [playKey]);
+  }, [playKey, autoAdvance, onContinue]);
 
   const current = EQUATION_STEPS[step];
 
