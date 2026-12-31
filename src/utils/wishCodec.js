@@ -81,52 +81,6 @@ export const NIKHILA_LETTER = {
 };
 
 export const SEED_WISHES = [NIKHILA_LETTER];
-  {
-    id: 'seed-2',
-    to: 'To my 2027 self,',
-    message:
-      'Keep your curiosity fierce, your heart soft, and never forget how far you have already come.',
-    from: 'Me, at midnight',
-    envelope: 'midnight-gold',
-    lanternColor: 'gold',
-    paper: 'midnight',
-    stickers: [
-      { id: 'sparkles', x: 78, y: 20 },
-      { id: 'stamp2027', x: 74, y: 82 },
-    ],
-    createdAt: '2026-12-31T23:57:00Z',
-  },
-  {
-    id: 'seed-3',
-    to: 'Dear Friend,',
-    message:
-      'Even across miles, you made this year brighter just by being in it. Wishing you an unforgettable 2027!',
-    from: 'Always in your corner',
-    envelope: 'emerald-velvet',
-    lanternColor: 'rose',
-    paper: 'cream',
-    stickers: [
-      { id: 'star', x: 18, y: 80 },
-      { id: 'proud', x: 72, y: 82 },
-    ],
-    createdAt: '2026-12-31T23:58:00Z',
-  },
-  {
-    id: 'seed-4',
-    to: 'To everyone still healing,',
-    message:
-      'Let the old year drift away like smoke. Tonight, every lantern carries a fresh beginning.',
-    from: 'The Midnight Sky',
-    envelope: 'lavender-mist',
-    lanternColor: 'starlight',
-    paper: 'midnight',
-    stickers: [
-      { id: 'rainbow', x: 20, y: 80 },
-      { id: 'sparkles', x: 78, y: 78 },
-    ],
-    createdAt: '2026-12-31T23:59:00Z',
-  },
-];
 
 export function encodeWishToUrl(wish) {
   const payload = {
