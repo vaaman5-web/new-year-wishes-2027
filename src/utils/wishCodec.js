@@ -73,10 +73,10 @@ export const NIKHILA_LETTER = {
   lanternColor: 'amber',
   paper: 'cream',
   stickers: [
-    { id: 'heart', x: 14, y: 66 },
-    { id: 'flower', x: 28, y: 68 },
-    { id: 'fav', x: 76, y: 16 },
-    { id: 'stamp2027', x: 82, y: 74 },
+    { id: 'heart', x: 92, y: 14 },
+    { id: 'flower', x: 84, y: 14 },
+    { id: 'fav', x: 64, y: 12 },
+    { id: 'stamp2027', x: 86, y: 82 },
   ],
 };
 
