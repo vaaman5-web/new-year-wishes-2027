@@ -63,22 +63,24 @@ export const WISH_PROMPTS = [
   'Here is to leaving behind what weighed us down and rising higher in 2027.',
 ];
 
-export const SEED_WISHES = [
-  {
-    id: 'seed-1',
-    to: 'Dear you,',
-    message: "You got up on days you didn't want to. I'm so proud of you.",
-    from: 'Someone cheering for you',
-    envelope: 'blush-pine',
-    lanternColor: 'amber',
-    paper: 'cream',
-    stickers: [
-      { id: 'heart', x: 14, y: 66 },
-      { id: 'flower', x: 28, y: 68 },
-      { id: 'fav', x: 76, y: 16 },
-    ],
-    createdAt: '2026-12-31T23:55:00Z',
-  },
+export const NIKHILA_LETTER = {
+  id: 'nikhila-2027',
+  to: 'Hey Nikhila,',
+  message:
+    "Thank you for doing all my drawings. Thanks for everything which I can't tell you the thanks for, and for the next year I think we will be like the same as this year, and hope everything goes well for you and brings you all the joy and happiness. Thanks once again for everything, Miss Semma Cutie Pieee!",
+  from: 'Always cheering for you',
+  envelope: 'blush-pine',
+  lanternColor: 'amber',
+  paper: 'cream',
+  stickers: [
+    { id: 'heart', x: 14, y: 66 },
+    { id: 'flower', x: 28, y: 68 },
+    { id: 'fav', x: 76, y: 16 },
+    { id: 'stamp2027', x: 82, y: 74 },
+  ],
+};
+
+export const SEED_WISHES = [NIKHILA_LETTER];
   {
     id: 'seed-2',
     to: 'To my 2027 self,',

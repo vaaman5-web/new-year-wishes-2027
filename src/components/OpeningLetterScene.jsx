@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Sparkles, Flame, PenLine, Copy, Check } from 'lucide-react';
-import { ENVELOPE_THEMES, STICKER_CATALOG, encodeWishToUrl } from '../utils/wishCodec';
+import { Sparkles, Flame } from 'lucide-react';
+import { ENVELOPE_THEMES, STICKER_CATALOG } from '../utils/wishCodec';
 import { soundEngine } from '../utils/sound';
 
 export default function OpeningLetterScene({
   wish,
   onReleaseLantern,
-  onWriteReply,
-  onExploreSky,
 }) {
   const [stage, setStage] = useState('sealed'); // 'sealed' | 'opening' | 'reading'
-  const [copied, setCopied] = useState(false);
 
   const env = ENVELOPE_THEMES.find((e) => e.id === wish.envelope) || ENVELOPE_THEMES[0];
   const isMidnight = wish.paper === 'midnight';
@@ -25,23 +22,12 @@ export default function OpeningLetterScene({
       soundEngine.playRevealChord();
       setStage('reading');
       confetti({
-        particleCount: 35,
-        spread: 60,
+        particleCount: 45,
+        spread: 65,
         origin: { y: 0.55 },
         colors: ['#f6e27a', '#ffaa3b', '#ff8da6', '#ffffff'],
       });
     }, 1050);
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      const link = encodeWishToUrl(wish);
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // ignore
-    }
   };
 
   return (
@@ -50,10 +36,10 @@ export default function OpeningLetterScene({
       {stage !== 'reading' && (
         <div className="flex flex-col items-center text-center">
           <p className="mb-2 text-[11px] font-medium tracking-[0.26em] text-amber-200/80 uppercase">
-            A 2027 New Year Letter
+            Unlocked 2027 Letter
           </p>
           <h2 className="font-serif-display gold-text mb-8 text-3xl font-medium tracking-[0.12em] sm:text-5xl">
-            {wish.to ? `For ${wish.to.replace(/^Dear\s+/i, '').replace(/,$/, '')}` : 'For You'}
+            For Nikhila ✨
           </h2>
 
           {/* Interactive 3D Envelope */}
@@ -61,7 +47,7 @@ export default function OpeningLetterScene({
             type="button"
             onClick={handleOpenEnvelope}
             className="perspective-1000 group relative flex h-56 w-80 cursor-pointer items-center justify-center focus:outline-none sm:h-64 sm:w-96"
-            aria-label="Open your New Year letter"
+            aria-label="Open Nikhila's New Year letter"
           >
             <div
               className={`preserve-3d relative h-48 w-72 transition-all duration-700 sm:h-52 sm:w-80 ${
@@ -144,7 +130,7 @@ export default function OpeningLetterScene({
             className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-[#0b0e1c]/80 px-6 py-2.5 text-xs font-semibold tracking-[0.18em] text-amber-200 uppercase backdrop-blur-md transition hover:border-amber-200/70 hover:bg-[#141933]"
           >
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            Tap Seal to Open Letter
+            Tap Envelope to Read Letter
           </button>
         </div>
       )}
@@ -163,7 +149,7 @@ export default function OpeningLetterScene({
 
           {/* Full Handwritten Letter Card */}
           <div
-            className={`relative min-h-[250px] rounded-2xl border p-6 shadow-2xl sm:p-7 ${
+            className={`relative min-h-[260px] rounded-2xl border p-6 shadow-2xl sm:p-7 ${
               isMidnight
                 ? 'paper-midnight border-amber-300/30 text-amber-50'
                 : 'paper-cream border-stone-300/80 text-stone-800'
@@ -235,50 +221,15 @@ export default function OpeningLetterScene({
             </div>
           </div>
 
-          {/* Actions after reading */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          {/* Action after reading */}
+          <div className="mt-5 flex justify-center">
             <button
               type="button"
               onClick={onReleaseLantern}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-5 py-2.5 text-xs font-bold text-[#141006] shadow-[0_0_25px_rgba(246,201,95,0.45)] transition hover:scale-[1.03]"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-6 py-3 text-xs font-bold text-[#141006] shadow-[0_0_25px_rgba(246,201,95,0.45)] transition hover:scale-[1.03]"
             >
-              <Flame className="h-3.5 w-3.5" />
+              <Flame className="h-4 w-4" />
               Release Lantern into 2027 Sky
-            </button>
-
-            <button
-              type="button"
-              onClick={onWriteReply}
-              className="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-white/5 px-4 py-2.5 text-xs font-medium text-amber-100 transition hover:bg-white/10"
-            >
-              <PenLine className="h-3.5 w-3.5" />
-              Write Your Own Letter
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-white/80 transition hover:bg-white/10"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  Share
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onExploreSky}
-              className="text-xs text-amber-200/65 underline-offset-4 hover:text-amber-200 hover:underline"
-            >
-              Explore All Lanterns
             </button>
           </div>
         </div>
